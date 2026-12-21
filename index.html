@@ -23,10 +23,13 @@
             main{flex:1;display:grid;grid-template-columns:1fr 1fr;min-height:0}
             .painel{display:flex;flex-direction:column;min-height:0}
             .painel h2{margin:0;padding:8px 12px;font-size:13px;color:var(--aco-fosco);border-bottom:1px solid var(--ferro);text-transform:uppercase;letter-spacing:1px}
-            #editor{flex:1}
+            #editor{flex:1;background:var(--carvao-profundo);color:var(--aco);border:0;outline:0;resize:none;padding:12px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;line-height:1.5}
             #previa{flex:1;background:#fff;border:0}
             footer{padding:8px 16px;background:var(--carvao-profundo);border-top:1px solid var(--ferro);color:var(--aco-fosco);font-size:13px}
             footer .pronta{color:var(--brasa-viva)}
+            @media (max-width:700px) {
+                main{grid-template-columns:1fr;grid-template-rows:1fr 1fr}
+            }
         </style>
     </head>
     <body>
@@ -37,7 +40,9 @@
         <main>
             <section class="painel">
                 <h2>Editor</h2>
-                <div id="editor"></div>
+                <textarea id="editor" spellcheck="false"><h1 stytle="color:#FF6B1A;font-family:sans-serif">Olá, forja!</h1>
+                <p style="font-family:sans-serif">Edita este texto e vê a prévia mudar na hora.</p>
+                <p style="font-family:sans-serif">Troca a cor, escreve teu nome, quebra tudo — a oficina aguenta.</p></textarea>
             </section>
             <section class="painel">
                 <h2>Prévia</h2>
@@ -45,5 +50,17 @@
             </section>
         </main>
         <footer><span class="pronta">🔥 Forja pronta</span> — Código se forja. Ideias ganham forma.</footer>
+
+        <script>
+            const editor = document.getElementById('editor');
+            const previa = document.getElementById('previa');
+
+            function forjar(){
+                previa.srcdoc = editor.value;
+            }
+
+            editor.addEventListener('input', forjar);
+            forjar();
+        </script>
     </body>
 </html>
