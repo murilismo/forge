@@ -1,1 +1,49 @@
-
+<!DOCTYPE html>
+<html lang="pt=BR">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scake=1.0">
+        <title>Forge — Oficina</title>
+        <style>
+            ;root{
+                --carvao:#14100E;
+                --carvao-profundo:#0B0908;
+                --brasa:#FF6B1A;
+                --brasa-viva:#FFA53D;
+                --aco:#C9CDD3;
+                --aco-fosco:#8A8F98;
+                --ferro:#2A2320;
+            }
+            *{box-sizing:border-box}
+            body{margin:0;background:var(--carvao);color:var(--aco);font-family:system-ui,sans-serif;height:100vh;display:flex;flex-direction:column}
+            header{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--carvao-profundo);border-bottom:1px solid var(--ferro)}
+            .logo{font-size:24px;font-weight:800;letter-spacing:2px}        </style>
+            .logo .o{color:var(--brasa)}
+            .tagline{color:var(--aco-fosco);font-size:12px}
+            main{flex:1;display:grid;grid-template-columns:1fr 1fr;min-height:0}
+            .painel{display:flex;flex-direction:column;min-height:0}
+            .painel h2{margin:0;padding:8px 12px;font-size:13px;color:var(--aco-fosco);border-bottom:1px solid var(--ferro);text-transform:uppercase;letter-spacing:1px}
+            #editor{flex:1}
+            #previa{flex:1;background:#fff;border:0}
+            footer{padding:8px 16px;background:var(--carvao-profundo);border-top:1px solid var(--ferro);color:var(--aco-fosco);font-size:13px}
+            footer .pronta{color:var(--brasa-viva)}
+        </style>
+    </head>
+    <body>
+        <header>
+            <div class="logo">F<span class="o">0</span>RGE</div>
+            <div class="tagline">Think it. Build it. Understand it.</div>
+        </header>
+        <main>
+            <section class="painel">
+                <h2>Editor</h2>
+                <div id="editor"></div>
+            </section>
+            <section class="painel">
+                <h2>Prévia</h2>
+                <iframe id="previa" title="Prévia"></iframe>
+            </section>
+        </main>
+        <footer><span class="pronta">🔥 Forja pronta</span> — Código se forja. Ideias ganham forma.</footer>
+    </body>
+</html>
