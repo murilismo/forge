@@ -25,7 +25,9 @@
             .painel h2{margin:0;padding:8px 12px;font-size:13px;color:var(--aco-fosco);border-bottom:1px solid var(--ferro);text-transform:uppercase;letter-spacing:1px}
             #editor{flex:1;background:var(--carvao-profundo);color:var(--aco);border:0;outline:0;resize:none;padding:12px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;line-height:1.5}
             #previa{flex:1;background:#fff;border:0}
-            footer{padding:8px 16px;background:var(--carvao-profundo);border-top:1px solid var(--ferro);color:var(--aco-fosco);font-size:13px}
+            footer{padding:8px 16px;background:var(--carvao-profundo);border-top:1px solid var(--ferro);color:var(--aco-fosco);font-size:13px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+            #novo-projeto{background:transparent;color:var(--brasa-viva);border:1px solid var(--brasa);padding:4px 10px;cursor:pointer;font-size:13px}
+            #estado-salvo{color:var(--aco-fosco)}
             footer .pronta{color:var(--brasa-viva)}
             @media (max-width:700px) {
                 main{grid-template-columns:1fr;grid-template-rows:1fr 1fr}
@@ -49,18 +51,64 @@
                 <iframe id="previa" title="Prévia"></iframe>
             </section>
         </main>
-        <footer><span class="pronta">🔥 Forja pronta</span> — Código se forja. Ideias ganham forma.</footer>
+        <footer><span class="pronta">🔥 Forja pronta</span> — Código se forja. Ideias ganham forma. <span id="estado-salvo"></span> <button id="novo-projeto">Novo projeto</button></footer>
 
         <script>
             const editor = document.getElementById('editor');
             const previa = document.getElementById('previa');
+            const estadoSalvo = document.getElementById('estado-salvo');
+            const botaoNovo = document.getElementById('novo-projeto');
+            
+            const CHAVE = 'forge-projeto';
+            const BOAS_VINDAS = editor.value;
+            let temporizador = null;
 
             function forjar(){
                 previa.srcdoc = editor.value;
             }
+            
+            function salvar(){
+                try {
+                    localStorage.setItem(CHAVE, editor.value);
+                    const hora = new Date().toLocaleTimeString('pt-BR');
+                    estadoSalvo.textContent = '· salvo às ' + hora;
+                } catch (erro) {
+                    estadoSalvo.textContent = '· não consegui salvar nesta aba';
+                }
+            }
+            
+            function salvarComCalma(){
+                clearTimeout(temporizadr);
+                temporizador = setTimeout(salvar, 400)
+            }
 
-            editor.addEventListener('input', forjar);
-            forjar();
+            function carregar(){
+                try {
+                    const salvo = localStorage.getItem(CHAVE);
+                    if (salvo !== null) {
+                        editor.value = salvo;
+                        estadoSalvo.textContent = '· projeto recuperado da gaveta';
+                    }
+                } catch (erro) {
+                    estadoSalvo.textContent = '· gaveta indisponível nesta aba';
+                }
+            }
+
+            botaoNovo.addEventListener('click', function(){
+                const certeza = confirm('Começar um projeto novo? O texto atual sai da gaveta.');
+                if (!certeza) return;
+                editor.value = BOAS_VINDAS;
+                forjar();
+                salvar();
+            });
+
+            editor.addEventListener('input', function(){
+                forjar();
+                salvarComCalma;
+            });
+            
+            carregar();
+            salvar();
         </script>
     </body>
 </html>
