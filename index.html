@@ -26,7 +26,7 @@
             #editor{flex:1;background:var(--carvao-profundo);color:var(--aco);border:0;outline:0;resize:none;padding:12px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;line-height:1.5}
             #previa{flex:1;background:#fff;border:0}
             footer{padding:8px 16px;background:var(--carvao-profundo);border-top:1px solid var(--ferro);color:var(--aco-fosco);font-size:13px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-            #novo-projeto{background:transparent;color:var(--brasa-viva);border:1px solid var(--brasa);padding:4px 10px;cursor:pointer;font-size:13px}
+            .botao-oficina{background:transparent;color:var(--brasa-viva);border:1px solid var(--brasa);padding:4px 10px;cursor:pointer;font-size:13px}
             #estado-salvo{color:var(--aco-fosco)}
             footer .pronta{color:var(--brasa-viva)}
             @media (max-width:700px) {
@@ -51,13 +51,16 @@
                 <iframe id="previa" title="Prévia"></iframe>
             </section>
         </main>
-        <footer><span class="pronta">🔥 Forja pronta</span> — Código se forja. Ideias ganham forma. <span id="estado-salvo"></span> <button id="novo-projeto">Novo projeto</button></footer>
+        <footer><span class="pronta">🔥 Forja pronta</span> — Código se forja. Ideias ganham forma. <span id="estado-salvo"></span> <button id="novo-projeto" class="botao-oficina">Novo projeto</button> <button id="baixar-projeto" class="botao-oficina">Baixar projeto</button> <button id="abrir-projeto" class="botao-oficina">Abrir projeto</button> <input type="file" id="arquivo-projeto" accept=".html,.htm,text/html" hidden></footer>
 
         <script>
             const editor = document.getElementById('editor');
             const previa = document.getElementById('previa');
             const estadoSalvo = document.getElementById('estado-salvo');
             const botaoNovo = document.getElementById('novo-projeto');
+            const botaoBaixar = document.getElementById('baixar-projeto');
+            const botaoAbrir = document.getElementById('abrir-projeto');
+            const arquivoProjeto = document.getElementById('arquivo-projeto');
             
             const CHAVE = 'forge-projeto';
             const BOAS_VINDAS = editor.value;
@@ -106,6 +109,37 @@
                 forjar();
                 salvarComCalma();
             });
+
+            function baixarProjeto(){
+                const arquivo = new Blob([editor.value], {type:'text/html;charset=utf-8'});
+                const endereco = URL.createObjectURL(arquivo);
+                const link = document.createElement('a');
+                link.href = endereco;
+                link.download = 'projeto-forge.html';
+                link.click();
+                URL.revokeObjectURL(endereco);
+                estadoSalvo.textContent = '· projeto baixado pro cofre';
+            }
+
+            function abrirProjeto(){
+                const arquivo = arquivoProjeto.files[0];
+                arquivoProjeto.value = '';
+                if (!arquivo) return;
+                const certeza = confirm('Abrir ' + arquivo.name + '? 0 texto atual sai da gaveta.');
+                if (!certeza) return;
+                arquivo.text().then(function(texto){
+                    editor.value = texto;
+                    forjar();
+                    salvar();
+                    estadoSalvo.textContent = '· projeto aberto do cofre';
+                }).catch(function(){
+                    estadoSalvo.textContent = '· não consegui abrir esse arquivo';
+                });
+            }
+
+            botaoBaixar.addEventListener('click', baixarProjeto);
+            botaoAbrir.addEventListener('click', function(){ arquivoProjeto.click(); });
+            arquivoProjeto.addEventListener('change', abrirProjeto);
             
             carregar();
             forjar();
