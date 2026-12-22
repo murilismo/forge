@@ -32,6 +32,9 @@
             @media (max-width:700px) {
                 main{grid-template-columns:1fr;grid-template-rows:1fr 1fr}
             }
+            footer{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 16px;border-top:1px solid #2A2320}
+            .faisca{position:fixed;width:6px;height:6px;border-radius:50%;background:#FFA53D;pointer-events:none;animation:subir 900ms ease-out forwards;z-index:99}
+            @keyframes subir{to{transform:tanslate(var(--dx),var(--dy)) scale(0);opacity:0}}
         </style>
     </head>
     <body>
@@ -119,19 +122,21 @@
                 link.click();
                 URL.revokeObjectURL(endereco);
                 estadoSalvo.textContent = '· projeto baixado pro cofre';
+                faiscas(botaoBaixar);
             }
 
             function abrirProjeto(){
                 const arquivo = arquivoProjeto.files[0];
                 arquivoProjeto.value = '';
                 if (!arquivo) return;
-                const certeza = confirm('Abrir ' + arquivo.name + '? 0 texto atual sai da gaveta.');
+                const certeza = confirm('Abrir ' + arquivo.name + '? O texto atual sai da gaveta.');
                 if (!certeza) return;
                 arquivo.text().then(function(texto){
                     editor.value = texto;
                     forjar();
                     salvar();
                     estadoSalvo.textContent = '· projeto aberto do cofre';
+                    faiscas(botaoAbrir);
                 }).catch(function(){
                     estadoSalvo.textContent = '· não consegui abrir esse arquivo';
                 });
@@ -141,6 +146,19 @@
             botaoAbrir.addEventListener('click', function(){ arquivoProjeto.click(); });
             arquivoProjeto.addEventListener('change', abrirProjeto);
             
+            function faiscas(botao){
+                const r = botao.getBoundingClientRect();
+                for(let i = 0; i < 18; i++){
+                    const f = document.createElement('span');
+                    f.className = 'faisca';
+                    f.style.left = (r.left + r.width/2) + 'px';
+                    f.style.top = (r.top + r.height/2) + 'px';
+                    f.style.setProperty('--dx', (Math.random()*220 - 110) + 'px');
+                    f.style.setProperty('--dy', (-Math.random()*180 - 30) + 'px');
+                    document.body.appendChild(f);
+                    setTimeout(function(){ f.remove(); }, 950);
+                }
+            }
             carregar();
             forjar();
         </script>
