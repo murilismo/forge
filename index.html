@@ -83,16 +83,16 @@
             const arquivoProjeto = document.getElementById('arquivo-projeto');
             
             const CHAVE = 'forge-projeto';
-            const BOAS_VINDAS = cm.setValue;
+            const BOAS_VINDAS = cm.setValue();
             let temporizador = null;
 
             function forjar(){
-                previa.srcdoc = cm.setValue;
+                previa.srcdoc = cm.setValue();
             }
             
             function salvar(){
                 try {
-                    localStorage.setItem(CHAVE, cm.setValue);
+                    localStorage.setItem(CHAVE, cm.setValue());
                     const hora = new Date().toLocaleTimeString('pt-BR');
                     estadoSalvo.textContent = '· salvo às ' + hora;
                 } catch (erro) {
@@ -109,7 +109,7 @@
                 try {
                     const salvo = localStorage.getItem(CHAVE);
                     if (salvo !== null) {
-                        cm.setValue = salvo;
+                        cm.setValue(salvo);
                         estadoSalvo.textContent = '· projeto recuperado da gaveta';
                     }
                 } catch (erro) {
@@ -120,13 +120,13 @@
             botaoNovo.addEventListener('click', function(){
                 const certeza = confirm('Começar um projeto novo? O texto atual sai da gaveta.');
                 if (!certeza) return;
-                cm.setValue = BOAS_VINDAS;
+                cm.setValue(BOAS_VINDAS);
                 forjar();
                 salvar();
             });
 
             function baixarProjeto(){
-                const arquivo = new Blob([cm.setValue], {type:'text/html;charset=utf-8'});
+                const arquivo = new Blob([cm.setValue()], {type:'text/html;charset=utf-8'});
                 const endereco = URL.createObjectURL(arquivo);
                 const link = document.createElement('a');
                 link.href = endereco;
@@ -144,7 +144,7 @@
                 const certeza = confirm('Abrir ' + arquivo.name + '? O texto atual sai da gaveta.');
                 if (!certeza) return;
                 arquivo.text().then(function(texto){
-                    cm.setValue = texto;
+                    cm.setValue(texto);
                     forjar();
                     salvar();
                     estadoSalvo.textContent = '· projeto aberto do cofre';
