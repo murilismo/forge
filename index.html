@@ -83,16 +83,16 @@
             const arquivoProjeto = document.getElementById('arquivo-projeto');
             
             const CHAVE = 'forge-projeto';
-            const BOAS_VINDAS = cm.setValue();
+            const BOAS_VINDAS = cm.getValue();
             let temporizador = null;
 
             function forjar(){
-                previa.srcdoc = cm.setValue();
+                previa.srcdoc = cm.getValue();
             }
             
             function salvar(){
                 try {
-                    localStorage.setItem(CHAVE, cm.setValue());
+                    localStorage.setItem(CHAVE, cm.getValue());
                     const hora = new Date().toLocaleTimeString('pt-BR');
                     estadoSalvo.textContent = '· salvo às ' + hora;
                 } catch (erro) {
@@ -126,7 +126,7 @@
             });
 
             function baixarProjeto(){
-                const arquivo = new Blob([cm.setValue()], {type:'text/html;charset=utf-8'});
+                const arquivo = new Blob([cm.getValue()], {type:'text/html;charset=utf-8'});
                 const endereco = URL.createObjectURL(arquivo);
                 const link = document.createElement('a');
                 link.href = endereco;
