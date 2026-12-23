@@ -4,6 +4,8 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Forge — Oficina</title>
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/material-darker.min.css">
         <style>
             :root{
                 --carvao:#14100E;
@@ -35,6 +37,7 @@
             footer{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 16px;border-top:1px solid #2A2320}
             .faisca{position:fixed;width:6px;height:6px;border-radius:50%;background:#FFA53D;pointer-events:none;animation:subir 900ms ease-out forwards;z-index:99}
             @keyframes subir{to{transform:translate(var(--dx),var(--dy)) scale(0);opacity:0}}
+            .CodeMirror{flex:1;min-height:0;height:auto;font-size:14px;line-height:1.5}
         </style>
     </head>
     <body>
@@ -56,8 +59,22 @@
         </main>
         <footer><span class="pronta">🔥 Forja pronta</span> — Código se forja. Ideias ganham forma. <span id="estado-salvo"></span> <button id="novo-projeto" class="botao-oficina">Novo projeto</button> <button id="baixar-projeto" class="botao-oficina">Baixar projeto</button> <button id="abrir-projeto" class="botao-oficina">Abrir projeto</button> <input type="file" id="arquivo-projeto" accept=".html,.htm,text/html" hidden></footer>
 
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/css/css.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/htmlmixed/htmlmixed.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closetag.min.js"></script>
+
         <script>
             const editor = document.getElementById('editor');
+            const cm = CodeMirror.fromTextArea(editor, {
+                mode: 'htmlmixed',
+                theme: 'material-darker',
+                lineNumbers: true,
+                indentUnit: 2
+            });
+            cm.on('change', function(){ forjar(); salvarComCalma(); });
             const previa = document.getElementById('previa');
             const estadoSalvo = document.getElementById('estado-salvo');
             const botaoNovo = document.getElementById('novo-projeto');
@@ -66,16 +83,16 @@
             const arquivoProjeto = document.getElementById('arquivo-projeto');
             
             const CHAVE = 'forge-projeto';
-            const BOAS_VINDAS = editor.value;
+            const BOAS_VINDAS = cm.setValue;
             let temporizador = null;
 
             function forjar(){
-                previa.srcdoc = editor.value;
+                previa.srcdoc = cm.setValue;
             }
             
             function salvar(){
                 try {
-                    localStorage.setItem(CHAVE, editor.value);
+                    localStorage.setItem(CHAVE, cm.setValue);
                     const hora = new Date().toLocaleTimeString('pt-BR');
                     estadoSalvo.textContent = '· salvo às ' + hora;
                 } catch (erro) {
@@ -92,7 +109,7 @@
                 try {
                     const salvo = localStorage.getItem(CHAVE);
                     if (salvo !== null) {
-                        editor.value = salvo;
+                        cm.setValue = salvo;
                         estadoSalvo.textContent = '· projeto recuperado da gaveta';
                     }
                 } catch (erro) {
@@ -103,18 +120,13 @@
             botaoNovo.addEventListener('click', function(){
                 const certeza = confirm('Começar um projeto novo? O texto atual sai da gaveta.');
                 if (!certeza) return;
-                editor.value = BOAS_VINDAS;
+                cm.setValue = BOAS_VINDAS;
                 forjar();
                 salvar();
             });
 
-            editor.addEventListener('input', function(){
-                forjar();
-                salvarComCalma();
-            });
-
             function baixarProjeto(){
-                const arquivo = new Blob([editor.value], {type:'text/html;charset=utf-8'});
+                const arquivo = new Blob([cm.setValue], {type:'text/html;charset=utf-8'});
                 const endereco = URL.createObjectURL(arquivo);
                 const link = document.createElement('a');
                 link.href = endereco;
@@ -132,7 +144,7 @@
                 const certeza = confirm('Abrir ' + arquivo.name + '? O texto atual sai da gaveta.');
                 if (!certeza) return;
                 arquivo.text().then(function(texto){
-                    editor.value = texto;
+                    cm.setValue = texto;
                     forjar();
                     salvar();
                     estadoSalvo.textContent = '· projeto aberto do cofre';
